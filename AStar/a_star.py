@@ -1,3 +1,4 @@
+# 独立的基础 A* 示例。 / Standalone basic A* example.
 """
 
 A* grid planning
@@ -16,8 +17,10 @@ import matplotlib.pyplot as plt
 show_animation = True
 
 
+# 提供基于障碍物栅格的独立 A* 示例规划器。 / Provide a standalone A* example planner on an obstacle grid.
 class AStarPlanner:
 
+    # 按栅格分辨率和机器人半径构建障碍物地图。 / Build the obstacle map using grid resolution and robot radius.
     def __init__(self, ox, oy, resolution, rr):
         """
         Initialize grid map for a star planning
@@ -37,17 +40,21 @@ class AStarPlanner:
         self.motion = self.get_motion_model()
         self.calc_obstacle_map(ox, oy)
 
+    # 保存节点位置、成本和父节点索引。 / Store a node's position, cost, and parent index.
     class Node:
+        # 保存节点索引位置、累计成本和父节点索引。 / Store node indices, accumulated cost, and parent index.
         def __init__(self, x, y, cost, parent_index):
             self.x = x  # index of grid
             self.y = y  # index of grid
             self.cost = cost
             self.parent_index = parent_index
 
+        # 将节点状态格式化为调试字符串。 / Format node state as a debug string.
         def __str__(self):
             return str(self.x) + "," + str(self.y) + "," + str(
                 self.cost) + "," + str(self.parent_index)
 
+    # 从起点执行 A* 搜索并回溯到目标的路径。 / Search from the start with A* and reconstruct the goal path.
     def planning(self, sx, sy, gx, gy):
         """
         A star path search
@@ -131,6 +138,7 @@ class AStarPlanner:
 
         return rx, ry
 
+    # 沿父节点索引回溯得到最终路径。 / Reconstruct the final path by following parent indices.
     def calc_final_path(self, goal_node, closed_set):
         # generate final course
         rx, ry = [self.calc_grid_position(goal_node.x, self.min_x)], [
@@ -144,12 +152,14 @@ class AStarPlanner:
 
         return rx, ry
 
+    # 使用欧氏距离计算节点间的启发式值。 / Compute a Euclidean-distance heuristic between nodes.
     @staticmethod
     def calc_heuristic(n1, n2):
         w = 1.0  # weight of heuristic
         d = w * math.hypot(n1.x - n2.x, n1.y - n2.y)
         return d
 
+    # 将栅格索引转换为对应的地图坐标。 / Convert a grid index to its map coordinate.
     def calc_grid_position(self, index, min_position):
         """
         calc grid position
@@ -161,12 +171,15 @@ class AStarPlanner:
         pos = index * self.resolution + min_position
         return pos
 
+    # 将地图坐标转换为离散栅格索引。 / Convert a map coordinate to a discrete grid index.
     def calc_xy_index(self, position, min_pos):
         return round((position - min_pos) / self.resolution)
 
+    # 将二维节点位置编码为搜索字典索引。 / Encode a two-dimensional node position as a search dictionary index.
     def calc_grid_index(self, node):
         return (node.y - self.min_y) * self.x_width + (node.x - self.min_x)
 
+    # 检查节点是否位于边界内且不与障碍物碰撞。 / Check that a node is in bounds and free of obstacle collisions.
     def verify_node(self, node):
         px = self.calc_grid_position(node.x, self.min_x)
         py = self.calc_grid_position(node.y, self.min_y)
@@ -186,6 +199,7 @@ class AStarPlanner:
 
         return True
 
+    # 按机器人半径膨胀障碍物并建立占用栅格。 / Inflate obstacles by the robot radius and build an occupancy grid.
     def calc_obstacle_map(self, ox, oy):
 
         self.min_x = round(min(ox))
@@ -215,6 +229,7 @@ class AStarPlanner:
                         self.obstacle_map[ix][iy] = True
                         break
 
+    # 返回八邻域移动方向及其距离成本。 / Return eight-neighbor moves and their distance costs.
     @staticmethod
     def get_motion_model():
         # dx, dy, cost
@@ -230,6 +245,7 @@ class AStarPlanner:
         return motion
 
 
+# 运行独立 A* 障碍物地图示例。 / Run the standalone A* obstacle-map example.
 def main():
     print(__file__ + " start!!")
 

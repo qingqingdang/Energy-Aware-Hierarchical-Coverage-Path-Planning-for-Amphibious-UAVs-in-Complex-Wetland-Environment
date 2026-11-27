@@ -1,3 +1,4 @@
+# 核心点全点对路径与骨架 TSP 数据处理。 / All-pairs core paths and skeleton TSP data processing.
 """
 核心点路径计算模块 (V0.3)
 
@@ -26,6 +27,7 @@ DEFAULT_ALL_PAIRS_WORKER_CAP = 12
 _ALL_PAIRS_WORKER = {"planner": None, "points": None}
 
 
+# 提取可序列化的成本参数供子进程重建。 / Extract serializable cost parameters for worker processes.
 def _cost_calculator_to_kwargs(cost_calculator) -> dict:
     """将 CostCalculator 转为可 pickle 的构造参数。"""
     return {
@@ -37,6 +39,7 @@ def _cost_calculator_to_kwargs(cost_calculator) -> dict:
     }
 
 
+# 为每个子进程缓存规划器和核心点。 / Cache the planner and core points once per worker.
 def _init_all_pairs_worker(grid_data, cost_kwargs, points):
     """每个 worker 进程只构建一次 A* 规划器。"""
     cost_calculator = CostCalculator(**cost_kwargs)
@@ -44,6 +47,7 @@ def _init_all_pairs_worker(grid_data, cost_kwargs, points):
     _ALL_PAIRS_WORKER["points"] = points
 
 
+# 批量计算核心点对的 A* 路径及成本。 / Compute A* paths and costs for a batch of core point pairs.
 def _process_pair_chunk(pair_list):
     """
     处理一批点对 (i, j)。
@@ -76,6 +80,7 @@ def _process_pair_chunk(pair_list):
     return results
 
 
+# 将所有不重复点对均分为若干任务块。 / Divide all unique point pairs into task chunks.
 def _split_pairs_into_chunks(n, num_chunks):
     """将全部 (i,j) i<j 均分成约 num_chunks 个 chunk。"""
     pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
@@ -86,6 +91,7 @@ def _split_pairs_into_chunks(n, num_chunks):
     return [pairs[k:k + chunk_size] for k in range(0, len(pairs), chunk_size)]
 
 
+# 合并两类水域核心点并保留来源信息。 / Merge both core point categories while retaining source metadata.
 def merge_core_points(no_hole_points, with_hole_points):
     """
     合并五角星点和菱形点，保留元信息
@@ -119,6 +125,7 @@ def merge_core_points(no_hole_points, with_hole_points):
     return merged_points
 
 
+# 串行或并行计算全部点对路径并保存结果。 / Compute all pairwise paths serially or in parallel and save results.
 def calculate_all_pairs_paths(
     merged_points,
     grid_data,
@@ -154,6 +161,7 @@ def calculate_all_pairs_paths(
     calculated = 0
     start_time = time.time()
 
+    # 记录单个点对结果并更新进度。 / Record a pair result and update progress.
     def _record(i, j, success, cost, distance, path, error):
         nonlocal calculated
         calculated += 1
@@ -246,6 +254,7 @@ def calculate_all_pairs_paths(
     return cost_matrix, paths_dict
 
 
+# 将核心点成本矩阵写为 TSPLIB 文件。 / Write the core point cost matrix in TSPLIB format.
 def save_tsp_file(merged_points, cost_matrix, data_dir_full, tsp_name="core_points.tsp"):
     """
     保存成本矩阵为TSP格式文件
@@ -304,6 +313,7 @@ def save_tsp_file(merged_points, cost_matrix, data_dir_full, tsp_name="core_poin
     print(f"    最大可达成本: {max_reachable_cost:.2f}")
 
 
+# 生成骨架路径求解所需的 LKH 参数文件。 / Generate the LKH parameter file for skeleton routing.
 def save_par_file(data_dir_full, n_points, tsp_name="core_points.tsp", 
                   par_name="core_points.par", solution_name="core_points_solution.txt"):
     """
@@ -335,6 +345,7 @@ def save_par_file(data_dir_full, n_points, tsp_name="core_points.tsp",
     print(f"  ✓ PAR文件保存完成！")
 
 
+# 保存所有点对的路径坐标和元信息。 / Save pairwise path coordinates and metadata.
 def save_paths_file(merged_points, paths_dict, data_dir_full, paths_name="core_points_path.txt"):
     """
     保存所有点对的路径信息（详细格式）
@@ -384,6 +395,7 @@ def save_paths_file(merged_points, paths_dict, data_dir_full, paths_name="core_p
     print(f"  ✓ 路径文件保存完成！")
 
 
+# 保存成本矩阵、路径详情及 TSP 输入文件。 / Save cost matrices, path details, and TSP input files.
 def save_all_pairs_results(merged_points, cost_matrix, distance_matrix, paths_dict, save_path):
     """
     保存所有点对的路径结果到文件
@@ -492,6 +504,7 @@ def save_all_pairs_results(merged_points, cost_matrix, distance_matrix, paths_di
         raise
 
 
+# 从文本恢复以点对索引为键的路径字典。 / Restore the pair-indexed path dictionary from text.
 def load_paths_from_file(paths_file_path):
     """
     从文件读取所有点对的路径信息
@@ -588,6 +601,7 @@ def load_paths_from_file(paths_file_path):
         return None
 
 
+# 从结果文件读取从零开始的核心点访问顺序。 / Read the zero-based core point tour from a result file.
 def load_tsp_tour_from_file(tsp_path_file):
     """
     从文件读取LKH求解的TSP访问顺序

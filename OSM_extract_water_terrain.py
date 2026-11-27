@@ -1,3 +1,4 @@
+# 在线获取 OSM 水域并覆盖生成环境文件。 / Download OSM waters and regenerate the environment file.
 ##V0.2.1
 import osmnx as ox
 from osmnx import features
@@ -40,6 +41,7 @@ if gdf.crs is None:
 gdf = gpd.clip(gdf, region_polygon)
 
 # === 5. 组装 water_terrain（外环+孔洞） ===
+# 将几何环的经纬度顺序转换为纬经度列表。 / Convert geometry ring coordinates from longitude-latitude to latitude-longitude.
 def latlon_ring(r):
     """(lon,lat) ➜ [lat, lon]"""
     return [[lat, lon] for lon, lat in r.coords]
@@ -61,6 +63,7 @@ for geom in gdf.geometry:
         water_terrain.append([coords])
 
 # === 6. 美化输出 ===
+# 将水域外环和孔洞格式化为环境类中的 Python 字面量。 / Format water exteriors and holes as Python literals for the environment class.
 def format_water_terrain(wt: list) -> str:
     lines = ["["]
     for i, poly in enumerate(wt):

@@ -1,3 +1,4 @@
+# LKH 子进程调用与访问顺序解析。 / LKH subprocess invocation and tour parsing.
 """
 LKH TSP求解器调用模块 (V0.1)
 
@@ -12,6 +13,7 @@ import subprocess
 import sys
 
 
+# 在数据目录调用 LKH，解析并保存从零开始的访问顺序。 / Run LKH in the data directory, then parse and save the zero-based tour.
 def solve_tsp_with_lkh(data_dir_full, par_name="core_points.par",
                        solution_name="core_points_solution.txt",
                        output_name="core_points_tsp_path.txt",
@@ -26,6 +28,7 @@ def solve_tsp_with_lkh(data_dir_full, par_name="core_points.par",
     :param verbose: 是否打印详细日志（并行时建议 False）
     :return: 访问顺序列表（点索引），如果失败返回None
     """
+    # 按详细日志开关输出求解进度。 / Print solver progress when verbose logging is enabled.
     def _log(msg):
         if verbose:
             print(msg)
@@ -174,6 +177,7 @@ def solve_tsp_with_lkh(data_dir_full, par_name="core_points.par",
         return None
 
 
+# 解析 TOUR_SECTION 或逐行节点编号并转为零基索引。 / Parse TOUR_SECTION or line-based node IDs into zero-based indices.
 def parse_lkh_solution(solution_path, verbose=True):
     """
     解析LKH输出的解决方案文件

@@ -1,3 +1,4 @@
+# 单块水域覆盖路径统计。 / Coverage-path statistics for a single water block.
 """
 水域块覆盖路径统计模块（通用）
 
@@ -13,6 +14,7 @@ import numpy as np
 from shapely.geometry import Polygon
 
 
+# 统计单块覆盖路径的长度、转弯次数和估算覆盖率。 / Summarize one block's coverage length, turns, and estimated coverage ratio.
 def calculate_water_coverage_statistics(
     sampling_points: Optional[List[List[float]]],
     tour_order: Optional[List[int]],
@@ -111,6 +113,7 @@ def calculate_water_coverage_statistics(
         return None
 
 
+# 按相邻路径方向的夹角阈值统计转弯。 / Count turns using the angle threshold between consecutive path directions.
 def _calculate_turn_count(
     sampling_points: List[List[float]],
     tour_order: List[int],

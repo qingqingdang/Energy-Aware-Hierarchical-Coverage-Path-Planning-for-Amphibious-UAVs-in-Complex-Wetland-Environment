@@ -1,3 +1,4 @@
+# 以项目目录为基准的共享路径。 / Shared paths relative to the project directory.
 from __future__ import annotations
 
 from pathlib import Path

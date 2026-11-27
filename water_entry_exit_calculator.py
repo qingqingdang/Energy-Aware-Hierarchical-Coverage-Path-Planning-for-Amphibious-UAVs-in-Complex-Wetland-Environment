@@ -1,3 +1,4 @@
+# 从骨架路径计算水域覆盖入口和出口。 / Water coverage entry and exit calculation from skeleton paths.
 """
 水域块覆盖路径起点终点计算模块
 
@@ -35,6 +36,7 @@ MANUAL_ENTRY_EXIT_OVERRIDES: Dict[int, Dict[str, Optional[List[float]]]] = {}
 # 辅助函数：几何处理
 # ============================================================
 
+# 从复合几何中选择包含给定点的子多边形。 / Select the component polygon containing the given point.
 def _pick_polygon_containing_point(geom, pt: Point) -> Optional[Polygon]:
     """从 Polygon / MultiPolygon / GeometryCollection 中挑出包含指定点的那个子多边形。"""
     if geom.is_empty:
@@ -53,6 +55,7 @@ def _pick_polygon_containing_point(geom, pt: Point) -> Optional[Polygon]:
     return None
 
 
+# 在复合几何中选择距给定点最近的多边形。 / Select the polygon component nearest to the given point.
 def _pick_nearest_polygon(geom, pt: Point) -> Optional[Polygon]:
     """从 MultiPolygon 中挑出离指定点最近的子多边形(兜底用)。"""
     if geom.is_empty:
@@ -65,6 +68,7 @@ def _pick_nearest_polygon(geom, pt: Point) -> Optional[Polygon]:
     return min(polys, key=lambda p: p.distance(pt))
 
 
+# 从点、线或复合交集几何中提取坐标。 / Extract coordinates from point, line, or collection intersections.
 def _extract_points_from_intersection(geom) -> List[List[float]]:
     """
     从 intersection 结果中提取所有点坐标。支持 Point, MultiPoint, LineString,
@@ -89,6 +93,7 @@ def _extract_points_from_intersection(geom) -> List[List[float]]:
     return out
 
 
+# 计算路径与边界的交点并支持缓冲容差。 / Intersect a path with a boundary using optional buffer tolerance.
 def _collect_intersection_points(
     path_line: LineString,
     boundary: LineString,
@@ -100,6 +105,7 @@ def _collect_intersection_points(
     return _extract_points_from_intersection(inter)
 
 
+# 按入口出口方向输出候选交点的调试信息。 / Log candidate intersections for entry or exit debugging.
 def _debug_log_candidates(candidates, is_entry, water_idx,
                           debug_flag, degraded, projection_used):
     """debug 打印逻辑，避免主函数过长。"""
@@ -118,6 +124,7 @@ def _debug_log_candidates(candidates, is_entry, water_idx,
         print(f"      交点{i}: ({c[0]:.4f}, {c[1]:.4f})  沿路径距离: {c[2]:.2f}")
 
 
+# 在骨架路径与水域外边界间选择合适交点。 / Select a suitable intersection of a skeleton path and water exterior.
 def _find_path_water_intersection(
     path: List[List[float]],
     water_poly: Polygon,
@@ -186,6 +193,7 @@ def _find_path_water_intersection(
     return [best[0], best[1]]
 
 
+# 从交集几何中选择所需的单个交点。 / Select the required individual point from intersection geometry.
 def _extract_intersection_point(
     intersection,
     reference_point: List[float]
@@ -227,6 +235,7 @@ def _extract_intersection_point(
 # 核心函数：单个水域块起点/终点计算
 # ============================================================
 
+# 按访问位置计算水域或聚类块的覆盖入口和出口。 / Compute coverage entry and exit for a water or cluster at a tour position.
 def calculate_water_entry_exit_points(
     tsp_tour_result: Dict,
     water_no_hole: List[Dict],
@@ -483,6 +492,7 @@ def calculate_water_entry_exit_points(
 # 批量计算函数
 # ============================================================
 
+# 汇总所有水域块入口出口并应用手动坐标修正。 / Collect all block entrances and exits and apply manual coordinate overrides.
 def compute_all_water_entry_exit(
     tsp_tour_result: Dict,
     water_no_hole: List[Dict],
@@ -560,6 +570,7 @@ def compute_all_water_entry_exit(
     return all_water_entry_exit
 
 
+# 批量计算中间访问水域块的入口和出口。 / Compute entrances and exits for intermediate tour blocks.
 def calculate_all_water_entry_exit_points(
     tsp_tour_result: Dict,
     water_no_hole: List[Dict],
@@ -615,6 +626,7 @@ def calculate_all_water_entry_exit_points(
     return result
 
 
+# 批量计算有孔水域聚类块的入口和出口。 / Compute entrances and exits for clusters in waters with holes.
 def calculate_all_clustered_water_entry_exit_points(
     tsp_tour_result: Dict,
     water_no_hole: List[Dict],
@@ -678,6 +690,7 @@ def calculate_all_clustered_water_entry_exit_points(
     return result
 
 
+# 批量计算无孔单连通水域块的入口和出口。 / Compute entrances and exits for simple water blocks without holes.
 def calculate_all_single_water_entry_exit_points(
     tsp_tour_result: Dict,
     water_no_hole: List[Dict],

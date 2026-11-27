@@ -1,8 +1,11 @@
+# 地图规则栅格化与地形分类。 / Regular map gridding and terrain classification.
 ##V0.1 - 栅格生成器
 import numpy as np
 from shapely.geometry import Point, Polygon
 
+# 生成水域、陆地和边界外区域的规则栅格。 / Generate a regular grid for water, land, and outside-boundary regions.
 class GridGenerator:
+    # 设置栅格分辨率和地图边界扩展距离。 / Configure grid resolution and boundary padding.
     def __init__(self, grid_size=10.0, boundary_padding=50.0):
         """
         初始化栅格生成器
@@ -14,6 +17,7 @@ class GridGenerator:
         self.grid_data = None
         self.grid_bounds = None
         
+    # 从提取的地图几何构建栅格坐标及类型。 / Build grid coordinates and terrain types from extracted map geometry.
     def generate_grid(self, env_data):
         """
         基于地图提取结果生成栅格
@@ -39,6 +43,7 @@ class GridGenerator:
         self.grid_data = grid_data
         return grid_data
     
+    # 计算带边界扩展的栅格范围和行列数。 / Compute padded grid bounds and row and column counts.
     def _calculate_grid_bounds(self, boundary_polygon):
         """计算栅格边界"""
         x_min = boundary_polygon[:, 0].min() - self.boundary_padding
@@ -53,6 +58,7 @@ class GridGenerator:
             'height': y_max - y_min
         }
     
+    # 生成各栅格中心的平面坐标。 / Generate planar coordinates for all grid cell centers.
     def _generate_grid_coordinates(self):
         """生成栅格坐标矩阵"""
         x_coords = np.arange(
@@ -69,6 +75,7 @@ class GridGenerator:
         X, Y = np.meshgrid(x_coords, y_coords)
         return np.stack([X, Y], axis=-1)
     
+    # 按中心点位置为栅格分配水域、陆地或边界外类型。 / Classify cells as water, land, or outside using their centers.
     def _assign_grid_properties(self, grid_coords, water_with_hole, water_no_hole, boundary_polygon):
         """为栅格分配属性"""
         rows, cols = grid_coords.shape[:2]
@@ -113,6 +120,7 @@ class GridGenerator:
         
         return grid_data
     
+    # 判断点是否位于水域内部并排除孔洞。 / Test water containment while excluding holes.
     def _check_water_containment(self, point, water_with_hole, water_no_hole):
         """检查点是否在水域内（排除孔洞）"""
         for water in water_with_hole + water_no_hole:
@@ -129,10 +137,12 @@ class GridGenerator:
                     return True
         return False
     
+    # 根据行列索引返回栅格中心坐标。 / Return the grid center at a row and column index.
     def get_grid_center(self, row, col):
         """获取栅格中心坐标"""
         return self.grid_data['coordinates'][row, col]
     
+    # 获取当前栅格周围范围内的相邻栅格。 / Get in-bounds neighboring cells around the current cell.
     def get_grid_neighbors(self, row, col):
         """获取栅格的相邻栅格"""
         neighbors = []
@@ -146,11 +156,13 @@ class GridGenerator:
                     neighbors.append((new_row, new_col))
         return neighbors
     
+    # 返回所有水域栅格的行列索引。 / Return row and column indices for all water cells.
     def get_water_grids(self):
         """获取所有水域栅格的坐标"""
         water_indices = np.where(self.grid_data['is_water'])
         return list(zip(water_indices[0], water_indices[1]))
     
+    # 统计各类栅格数量和比例。 / Count grid types and their proportions.
     def get_grid_statistics(self):
         """获取栅格统计信息"""
         total_grids = self.grid_data['grid_type'].size
@@ -169,6 +181,7 @@ class GridGenerator:
             'land_ratio': land_grids / valid_grids if valid_grids > 0 else 0
         }
     
+    # 查询指定行列的栅格类型并处理越界。 / Query a cell type while handling out-of-bounds indices.
     def get_grid_type_by_position(self, row, col):
         """
         根据栅格位置获取类型
@@ -183,14 +196,17 @@ class GridGenerator:
         type_map = {-1: 'outside_boundary', 0: 'land', 1: 'water'}
         return type_map.get(grid_type, 'unknown')
     
+    # 判断指定栅格是否为水域。 / Check whether the specified cell is water.
     def is_grid_water(self, row, col):
         """检查指定栅格是否为水域"""
         return self.grid_data['is_water'][row, col] if self.grid_data else False
     
+    # 判断指定栅格是否为陆地。 / Check whether the specified cell is land.
     def is_grid_land(self, row, col):
         """检查指定栅格是否为陆地"""
         return self.grid_data['is_land'][row, col] if self.grid_data else False
     
+    # 判断指定栅格是否位于任务边界外。 / Check whether the specified cell is outside the mission boundary.
     def is_grid_outside_boundary(self, row, col):
         """检查指定栅格是否在边界外"""
         return self.grid_data['is_outside_boundary'][row, col] if self.grid_data else False

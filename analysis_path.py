@@ -1,3 +1,4 @@
+# 整体路径评估与文本报告。 / Combined-path evaluation and text reports.
 """
 路径评估模块（独立运行）
 
@@ -35,6 +36,7 @@ ENERGY_LANDING = 5.0
 TURN_ANGLE_THRESHOLD_DEG = 30.0
 
 
+# 读取每行 x y 的路径点并忽略注释。 / Read x y path points while skipping comments.
 def load_path_from_file(file_path: str) -> List[List[float]]:
     """
     从文件加载路径点序列。支持 # 开头的注释行，每行有效内容为 "x y"。
@@ -60,6 +62,7 @@ def load_path_from_file(file_path: str) -> List[List[float]]:
     return points
 
 
+# 加载示例水域多边形及其总面积。 / Load example water polygons and their total area.
 def load_water_polygons_from_env() -> Tuple[List[Polygon], float]:
     """
     从当前项目环境（OSM_ENV + extract_map）加载所有水域多边形并计算总面积。
@@ -102,6 +105,7 @@ def load_water_polygons_from_env() -> Tuple[List[Polygon], float]:
     return polygons, total_area
 
 
+# 判断坐标是否位于任一水域内部。 / Check whether a coordinate lies inside any water polygon.
 def _point_in_water(x: float, y: float, water_polygons: List[Polygon]) -> bool:
     pt = Point(x, y)
     for poly in water_polygons:
@@ -113,6 +117,7 @@ def _point_in_water(x: float, y: float, water_polygons: List[Polygon]) -> bool:
     return False
 
 
+# 统计路径长度、能量、起降、转弯及估算覆盖率。 / Measure length, energy, transitions, turns, and estimated coverage.
 def analyze_path(
     points: List[List[float]],
     water_polygons: Optional[List[Polygon]] = None,
@@ -217,6 +222,7 @@ def analyze_path(
     }
 
 
+# 将路径评估指标写入文本报告。 / Write path evaluation metrics to a text report.
 def generate_report(metrics: Dict, path_file: str, output_path: str) -> None:
     """将评估结果写入文本报告。"""
     os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
@@ -245,6 +251,7 @@ def generate_report(metrics: Dict, path_file: str, output_path: str) -> None:
     print(f"  报告已保存: {output_path}")
 
 
+# 加载路径和水域，计算指标并保存报告。 / Load path and water data, compute metrics, and save a report.
 def run_analysis(
     path_file: str = DEFAULT_PATH_FILE,
     output_dir: str = OUTPUT_DIR,
@@ -299,6 +306,7 @@ def run_analysis(
     return metrics
 
 
+# 使用默认路径或命令行指定文件执行评估。 / Evaluate the default path or a file supplied on the command line.
 def main():
     """主函数：使用默认或命令行指定的路径文件运行评估。"""
     import sys

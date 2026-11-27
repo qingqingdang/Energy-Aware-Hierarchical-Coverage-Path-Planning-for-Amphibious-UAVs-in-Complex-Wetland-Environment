@@ -1,8 +1,10 @@
+# 备用沿边巡检采样与可视化。 / Alternative boundary inspection sampling and visualization.
 ##V0.1 - 水域巡检采样点生成器
 import numpy as np
 from shapely.geometry import Polygon, LineString, Point as ShapelyPoint
 from shapely.ops import unary_union
 
+# 按所选孔洞策略生成沿边巡检采样点。 / Generate boundary inspection samples using the selected hole strategy.
 def generate_inspection_points(env_data, offset_distance=5.0, sample_spacing=10.0, hole_strategy='outer_only'):
     """
     生成水域巡检采样点
@@ -69,6 +71,7 @@ def generate_inspection_points(env_data, offset_distance=5.0, sample_spacing=10.
     }
 
 
+# 内缩无孔水域并沿边界采样。 / Inset a water polygon without holes and sample its boundary.
 def _generate_points_no_hole(water, offset_distance, sample_spacing):
     """
     为无孔洞水域生成采样点
@@ -118,6 +121,7 @@ def _generate_points_no_hole(water, offset_distance, sample_spacing):
     }
 
 
+# 仅沿水域外轮廓生成采样点。 / Sample only the exterior contour of a water body.
 def _generate_points_outer_only(water, offset_distance, sample_spacing):
     """
     策略1: 只在外轮廓上采样（忽略孔洞）
@@ -166,6 +170,7 @@ def _generate_points_outer_only(water, offset_distance, sample_spacing):
     }
 
 
+# 沿外轮廓及所有孔洞边界采样。 / Sample the exterior and all hole boundaries.
 def _generate_points_outer_and_holes(water, offset_distance, sample_spacing):
     """
     策略2: 在外轮廓和所有孔洞边界上都采样
@@ -223,6 +228,7 @@ def _generate_points_outer_and_holes(water, offset_distance, sample_spacing):
     }
 
 
+# 考虑孔洞影响后生成内缩边界采样点。 / Sample inset boundaries while accounting for holes.
 def _generate_points_avoid_holes(water, offset_distance, sample_spacing):
     """
     策略3: 在考虑孔洞的情况下内缩并采样
@@ -280,6 +286,7 @@ def _generate_points_avoid_holes(water, offset_distance, sample_spacing):
     }
 
 
+# 按固定间距对多边形边界均匀采样。 / Sample a polygon boundary at uniform spacing.
 def _sample_polygon_boundary(polygon, spacing):
     """
     沿多边形边界均匀采样点
@@ -307,6 +314,7 @@ def _sample_polygon_boundary(polygon, spacing):
     return samples
 
 
+# 绘制水域和沿边巡检采样点并保存图片。 / Plot waters and boundary inspection samples and save the figure.
 def visualize_inspection_points(env_data, inspection_data, save_path='inspection_points_visualization.png'):
     """
     可视化巡检采样点
@@ -374,6 +382,7 @@ def visualize_inspection_points(env_data, inspection_data, save_path='inspection
     plt.show()
 
 
+# 将巡检采样点分配到相应的核心点聚类。 / Assign inspection samples to their core point clusters.
 def assign_inspection_clusters(inspection_data, core_points_data, env_data):
     """
     将巡检点绑定到 K-Means 聚类块。

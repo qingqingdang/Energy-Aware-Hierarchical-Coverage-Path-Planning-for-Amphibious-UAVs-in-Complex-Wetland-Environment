@@ -1,3 +1,4 @@
+# 独立的双向 A* 示例。 / Standalone bidirectional A* example.
 """
 A* algorithm
 Author: Weicent
@@ -12,9 +13,11 @@ import math
 show_animation = True
 
 
+# 保存双向搜索节点的成本、坐标和父节点。 / Store costs, coordinates, and a parent for bidirectional search.
 class Node:
     """node with properties of g, h, coordinate and parent node"""
 
+    # 初始化节点的累计成本和启发式成本。 / Initialize accumulated and heuristic node costs.
     def __init__(self, G=0, H=0, coordinate=None, parent=None):
         self.G = G
         self.H = H
@@ -22,10 +25,12 @@ class Node:
         self.parent = parent
         self.coordinate = coordinate
 
+    # 在成本更新后重新计算 F 等于 G 加 H。 / Recompute F as G plus H after a cost update.
     def reset_f(self):
         self.F = self.G + self.H
 
 
+# 计算到目标坐标的曼哈顿启发式距离。 / Compute the Manhattan heuristic distance to the goal.
 def hcost(node_coordinate, goal):
     dx = abs(node_coordinate[0] - goal[0])
     dy = abs(node_coordinate[1] - goal[1])
@@ -33,6 +38,7 @@ def hcost(node_coordinate, goal):
     return hcost
 
 
+# 累计父节点成本和当前移动的欧氏距离。 / Add Euclidean step distance to the parent node cost.
 def gcost(fixed_node, update_node_coordinate):
     dx = abs(fixed_node.coordinate[0] - update_node_coordinate[0])
     dy = abs(fixed_node.coordinate[1] - update_node_coordinate[1])
@@ -41,6 +47,7 @@ def gcost(fixed_node, update_node_coordinate):
     return gcost
 
 
+# 生成矩形边界和避开起终点的随机障碍物。 / Generate a rectangular boundary and random obstacles excluding endpoints.
 def boundary_and_obstacles(start, goal, top_vertex, bottom_vertex, obs_number):
     """
     :param start: start coordinate
@@ -77,6 +84,7 @@ def boundary_and_obstacles(start, goal, top_vertex, bottom_vertex, obs_number):
     return bound_obs, obstacle
 
 
+# 枚举可行邻居并移除障碍物、封闭节点和无效对角移动。 / Enumerate neighbors while excluding obstacles, closed nodes, and invalid diagonal moves.
 def find_neighbor(node, ob, closed):
     # Convert obstacles to a set for faster lookup
     ob_set = set(map(tuple, ob.tolist()))  
@@ -117,6 +125,7 @@ def find_neighbor(node, ob, closed):
 
 
 
+# 按坐标查找节点在列表中的位置。 / Locate a node's list index using its coordinates.
 def find_node_index(coordinate, node_list):
     # find node index in the node list via its coordinate
     ind = 0
@@ -128,6 +137,7 @@ def find_node_index(coordinate, node_list):
     return ind
 
 
+# 扩展当前开放节点并更新开放和封闭列表。 / Expand open nodes and update the open and closed lists.
 def find_path(open_list, closed_list, goal, obstacle):
     # searching for the path, update open and closed list
     # obstacle = obstacle and boundary
@@ -158,12 +168,14 @@ def find_path(open_list, closed_list, goal, obstacle):
     return open_list, closed_list
 
 
+# 从节点列表提取坐标列表。 / Extract a coordinate list from search nodes.
 def node_to_coordinate(node_list):
     # convert node list into coordinate list and array
     coordinate_list = [node.coordinate for node in node_list]
     return coordinate_list
 
 
+# 寻找两端搜索封闭集合中的公共坐标。 / Find coordinates shared by the two closed search sets.
 def check_node_coincide(close_ls1, closed_ls2):
     """
     :param close_ls1: node closed list for searching from start
@@ -177,6 +189,7 @@ def check_node_coincide(close_ls1, closed_ls2):
     return intersect_ls
 
 
+# 查找给定坐标周围的障碍物。 / Find obstacles surrounding a given coordinate.
 def find_surrounding(coordinate, obstacle):
     # find obstacles around node, help to draw the borderline
     boundary: list = []
@@ -187,6 +200,7 @@ def find_surrounding(coordinate, obstacle):
     return boundary
 
 
+# 收集封闭节点周围限制搜索的障碍物边界。 / Collect obstacle boundaries surrounding closed search nodes.
 def get_border_line(node_closed_ls, obstacle):
     # if no path, find border line which confine goal or robot
     border: list = []
@@ -198,6 +212,7 @@ def get_border_line(node_closed_ls, obstacle):
     return border_ary
 
 
+# 从双向搜索相遇点回溯并拼接完整路径。 / Trace and join both paths from the bidirectional meeting point.
 def get_path(org_list, goal_list, coordinate):
     # get path from start to end
     path_org: list = []
@@ -220,6 +235,7 @@ def get_path(org_list, goal_list, coordinate):
     return path
 
 
+# 在边界内部随机生成一个坐标。 / Generate a random coordinate inside the boundary.
 def random_coordinate(bottom_vertex, top_vertex):
     # generate random coordinates inside maze
     coordinate = [np.random.randint(bottom_vertex[0] + 1, top_vertex[0]),
@@ -227,6 +243,7 @@ def random_coordinate(bottom_vertex, top_vertex):
     return coordinate
 
 
+# 绘制两端搜索节点、障碍边界和起终点。 / Draw both search fronts, obstacle boundaries, and endpoints.
 def draw(close_origin, close_goal, start, end, bound):
     # plot the map
     if not close_goal.tolist():  # ensure the close_goal not empty
@@ -248,6 +265,7 @@ def draw(close_origin, close_goal, start, end, bound):
     plt.pause(0.0001)
 
 
+# 根据搜索状态显示最终路径或受阻区域。 / Display the final path or blocked region according to search status.
 def draw_control(org_closed, goal_closed, flag, start, end, bound, obstacle):
     """
     control the plot process, evaluate if the searching finished
@@ -298,6 +316,7 @@ def draw_control(org_closed, goal_closed, flag, start, end, bound, obstacle):
     return stop_loop, path
 
 
+# 交替从起终点扩展搜索直到相遇或失败。 / Alternate search from both endpoints until they meet or fail.
 def searching_control(start, end, bound, obstacle):
     """manage the searching process, start searching from two side"""
     # initial origin node and end node
@@ -345,6 +364,7 @@ def searching_control(start, end, bound, obstacle):
     return path
 
 
+# 运行随机障碍物地图上的双向 A* 示例。 / Run the bidirectional A* example on a random obstacle map.
 def main(obstacle_number=1500):
     print(__file__ + ' start!')
 

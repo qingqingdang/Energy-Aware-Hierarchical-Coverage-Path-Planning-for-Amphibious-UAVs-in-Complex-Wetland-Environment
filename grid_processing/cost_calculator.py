@@ -1,7 +1,10 @@
+# 栅格通行成本及起降惩罚。 / Grid traversal costs and takeoff and landing penalties.
 ##V0.2 - 成本计算器（支持状态转换惩罚）
 import numpy as np
 
+# 管理地形通行成本与水陆状态切换惩罚。 / Manage terrain traversal costs and water-land transition penalties.
 class CostCalculator:
+    # 设置水域、陆地、边界外及起降成本。 / Configure water, land, outside-boundary, takeoff, and landing costs.
     def __init__(self, base_water_cost=1.0, land_cost=10.0, outside_boundary_cost=100.0, takeoff_penalty=10.0, landing_penalty=5.0):
         """
         初始化成本计算器
@@ -17,6 +20,7 @@ class CostCalculator:
         self.takeoff_penalty = takeoff_penalty
         self.landing_penalty = landing_penalty
         
+    # 根据栅格类型返回该格的基础成本。 / Return the base cost corresponding to a cell's terrain type.
     def calculate_grid_cost(self, grid_data, row, col):
         """
         计算单个栅格的通行成本
@@ -41,6 +45,7 @@ class CostCalculator:
             # 未知类型，返回极高成本
             return float('inf')
     
+    # 预留水域动态成本接口，当前返回固定基础成本。 / Reserve dynamic water costing; currently returns the fixed base cost.
     def _calculate_water_cost(self, grid_data, row, col):
         """
         计算水域栅格的详细成本（高级功能，当前未使用）
@@ -58,6 +63,7 @@ class CostCalculator:
         # 当前：返回固定的基础水域成本
         return base_cost
     
+    # 累加相邻栅格移动成本与起降状态切换惩罚。 / Combine neighboring-cell movement cost with takeoff or landing penalties.
     def calculate_movement_cost(self, grid_data, from_pos, to_pos):
         """
         计算栅格间移动成本（用于A*算法）
@@ -104,17 +110,20 @@ class CostCalculator:
         
         return total_cost
     
+    # 预留转向成本接口，当前返回零。 / Reserve turn costing; currently returns zero.
     def _calculate_turn_cost(self, from_pos, to_pos):
         """计算转向成本（可选功能）"""
         # 这里可以实现转向成本计算
         # 暂时返回0
         return 0.0
     
+    # 预留动态成本策略更新接口，当前不执行操作。 / Reserve cost strategy updates; currently performs no operation.
     def update_cost_strategy(self, new_strategy):
         """更新成本计算策略"""
         # 这里可以实现动态成本调整
         pass
     
+    # 逐格计算并返回整张地图的基础成本矩阵。 / Compute and return the base cost matrix for the entire grid.
     def get_cost_matrix(self, grid_data):
         """获取整个栅格的成本矩阵"""
         rows, cols = grid_data['grid_type'].shape

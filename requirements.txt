@@ -1,0 +1,4 @@
+# 主流程、已有结果可视化及路径评估。 / Planning, cached-result visualization, and path evaluation.
+numpy==2.0.2
+matplotlib==3.9.2
+shapely==2.0.6

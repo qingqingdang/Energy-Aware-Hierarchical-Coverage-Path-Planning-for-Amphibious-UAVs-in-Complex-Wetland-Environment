@@ -1,3 +1,4 @@
+# 水域质心、聚类核心点及聚类边界计算。 / Water centroids, cluster core points, and cluster boundaries.
 """核心点计算模块 (V0.1)
 
 本模块基于步骤3生成的栅格数据与步骤2提取的环境数据，
@@ -37,6 +38,7 @@ from shapely.prepared import prep
 RNG_SEED = 42
 
 
+# 保存水域核心点及可选的聚类信息。 / Store water core points and optional cluster metadata.
 @dataclass
 class CorePointsResult:
     """封装核心点计算结果，便于后续扩展。"""
@@ -45,6 +47,7 @@ class CorePointsResult:
     water_no_hole_core_points: Dict[int, List[List[float]]]
     water_with_hole_clusters: Optional[Dict[int, List[Dict[str, object]]]] = None
 
+    # 将核心点结果转换为下游模块使用的字典。 / Convert core point results to the dictionary used downstream.
     def to_dict(self) -> Dict[str, Dict[int, List[List[float]]]]:
         result = {
             "water_with_hole_core_points": self.water_with_hole_core_points,
@@ -55,6 +58,7 @@ class CorePointsResult:
         return result
 
 
+# 为无孔水域取质心，为有孔水域计算聚类核心点。 / Use centroids for simple waters and cluster centers for waters with holes.
 def compute_core_points(env_data: dict, grid_data: dict) -> Dict[str, Dict[int, List[List[float]]]]:
     """基于环境数据与栅格数据计算水域核心点。
 
@@ -185,6 +189,7 @@ def compute_core_points(env_data: dict, grid_data: dict) -> Dict[str, Dict[int, 
     return CorePointsResult(with_hole_core_points, no_hole_core_points, with_hole_clusters).to_dict()
 
 
+# 在多边形内部随机采样指定数量的点。 / Randomly sample the requested number of interior points.
 def _sample_points_within_polygon(
     polygon: Polygon,
     sample_size: int,
@@ -213,6 +218,7 @@ def _sample_points_within_polygon(
     return np.array(samples, dtype=float)
 
 
+# 使用固定随机种子执行简易 K-Means 聚类。 / Run a lightweight K-Means implementation with a fixed random seed.
 def _kmeans(
     points: np.ndarray,
     cluster_count: int,

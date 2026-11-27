@@ -1,0 +1,460 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\sisetup{
+  detect-all,
+  group-separator={,},
+  group-minimum-digits=4,
+  group-digits=integer
+}
+\graphicspath{{../plot/figures/}}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Amphibious UAV Flight, Surface-Sailing, and Transition Energy Report}
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Amphibious UAV Energy Characterization}
+\fancyhead[R]{Supplementary Report}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\datafile}[1]{\path{#1}}
+\newcommand{\NA}{\textemdash}
+
+\title{\bfseries Amphibious UAV Flight, Surface-Sailing,\\
+and Transition Energy Report}
+\author{Supplementary Material for\\
+Energy-Aware Amphibious Coverage Path Planning}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report organizes battery telemetry collected during aerial flight,
+surface sailing, take-off, and landing of an amphibious unmanned aerial
+vehicle (AUAV). Instantaneous electrical power is calculated from measured
+battery voltage and current, and energy-intensity values are evaluated
+within explicitly defined target-centered speed windows. At nominal reference
+speeds of \SI{3.0}{m.s^{-1}} in aerial flight and
+\SI{0.4}{m.s^{-1}} in surface sailing, the resulting
+energy-intensity ratio is approximately $10{:}1$.
+
+For transition-cost illustration, the heuristically detected take-off and
+landing windows from log 00000162 are integrated first. Their energies are
+then converted to \SI{3}{m}-equivalent values under an explicit
+energy--height proportionality assumption, yielding normalized values of
+approximately 118 and 178. The integer values 120 and 180 are therefore
+nominal planning weights derived from this stated approximation; they are not
+presented as direct measurements from independent, standardized
+\SI{3}{m} transition trials.
+
+The available surface-sailing current measurements are unusually low and
+the transition records were acquired during endurance/trajectory tests rather
+than controlled repeated vertical-transition trials. These limitations are
+reported explicitly so that the numerical results are not interpreted beyond
+the supporting data.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\section{Objective and Data Scope}
+
+The analysis considers four quantities used by the AUAV planning model:
+\begin{enumerate}[label=(\arabic*)]
+  \item surface-sailing energy intensity, $e_w$;
+  \item aerial-flight energy intensity, $e_a$;
+  \item take-off energy, $E_u$; and
+  \item landing energy, $E_d$.
+\end{enumerate}
+
+All data paths in this report are relative to the
+\datafile{energy_characterization} dataset root. The dataset contains four ArduCopter
+DataFlash logs and two ArduRover DataFlash logs
+(Table~\ref{tab:raw-log-inventory}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Raw DataFlash log inventory.}
+  \label{tab:raw-log-inventory}
+  \begin{tabular}{llll}
+    \toprule
+    Mode & Log & Date & Raw file \\
+    \midrule
+    Aerial flight & 00000157 & 2026-07-09 & \datafile{Flight/Logs/00000157.BIN} \\
+    Aerial flight & 00000158 & 2026-07-09 & \datafile{Flight/Logs/00000158.BIN} \\
+    Aerial flight & 00000161 & 2026-07-10 & \datafile{Flight/Logs/00000161.BIN} \\
+    Aerial flight & 00000162 & 2026-07-15 & \datafile{Flight/Logs/00000162.BIN} \\
+    Surface sailing & 00000131 & 2026-07-10 &
+      \datafile{Navigation/Logs/00000131.BIN} \\
+    Surface sailing & 00000133 & 2026-07-15 &
+      \datafile{Navigation/Logs/00000133.BIN} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Data-Processing Method}
+
+\subsection{Power, energy, and energy intensity}
+
+For each battery record, the instantaneous electrical power is
+\begin{equation}
+  P(t)=V(t)I(t),
+  \label{eq:power}
+\end{equation}
+where $V(t)$ and $I(t)$ are DataFlash \datafile{BAT.Volt} and
+\datafile{BAT.Curr}, respectively. Energy over $[t_0,t_1]$ is evaluated by
+trapezoidal integration:
+\begin{equation}
+  E=\int_{t_0}^{t_1}P(t)\,\mathrm{d}t
+  \approx
+  \sum_{k=0}^{n-1}
+  \frac{P_k+P_{k+1}}{2}(t_{k+1}-t_k).
+  \label{eq:energy}
+\end{equation}
+
+At an approximately steady speed, the mode-dependent energy intensity is
+\begin{equation}
+  e_m=\frac{\bar P_m}{v_m}
+  \quad [\si{J.m^{-1}}],
+  \qquad m\in\{w,a\}.
+  \label{eq:energy-per-distance}
+\end{equation}
+If the energy required for reference surface sailing over \SI{1}{m} is
+defined as one normalized unit, then
+\begin{equation}
+  c_w=1,\qquad
+  c_a=\frac{e_a}{e_w},\qquad
+  \epsilon_u=\frac{E_u}{e_w(1\,\mathrm{m})},\qquad
+  \epsilon_d=\frac{E_d}{e_w(1\,\mathrm{m})}.
+  \label{eq:normalization}
+\end{equation}
+Thus, $c_w=1$ is a normalization convention rather than an independently
+measured physical constant.
+
+\subsection{Analysis windows}
+
+The effective flight window is the longest continuous sequence of
+\SI{5}{s} bins with mean current greater than \SI{8}{A}. Each power
+sample is associated with the nearest \datafile{GPS.Spd} sample within
+\SI{1}{s}. Surface-sailing speed--power points require finite GPS speed,
+forward commands on both propulsion outputs, a left--right output difference
+not exceeding \SI{80}{\micro s}, and battery current of at least
+\SI{0.05}{A}.
+
+The reference power values in Section~\ref{sec:ratio} use target-centered
+windows rather than the standard plotting bins:
+\begin{itemize}
+  \item surface sailing: $0.35\leq v<0.45\,\si{m.s^{-1}}$ around
+    \SI{0.4}{m.s^{-1}};
+  \item aerial flight: $2.875\leq v<3.125\,\si{m.s^{-1}}$ around
+    \SI{3.0}{m.s^{-1}}.
+\end{itemize}
+The exact window definitions, sample counts, and observed means are reported
+to make the reference-point selection reproducible.
+
+\section{Aerial-Flight Power Data}
+
+Table~\ref{tab:flight-summary} summarizes the four detected flight windows.
+Average power is the measured energy divided by the corresponding duration.
+Speed-conditioned calculations use the explicitly filtered target-speed
+windows reported later, rather than the full-window mean GPS speed.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Measured aerial-flight power and energy.}
+  \label{tab:flight-summary}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Log & Battery/\si{mAh} & Duration/\si{min} & Energy/\si{Wh} &
+    Mean power/\si{W} & Mean current/\si{A} & Power range/\si{W} \\
+    \midrule
+    00000157 & 10000 & 17.58 & 175.86 & 600.11 & 28.67 & 4.34--914.33 \\
+    00000158 & 12000 & 18.08 & 187.27 & 621.37 & 30.17 & 1.81--891.33 \\
+    00000161 & 12000 & 17.67 & 196.31 & 666.72 & 34.23 & 4.18--854.90 \\
+    00000162 & 12000 & 20.50 & 208.52 & 610.31 & 31.79 & 35.10--828.75 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{flight_power_vs_speed.png}
+  \caption{GPS ground speed versus power for filtered flight samples.}
+  \label{fig:flight-power-speed}
+\end{figure}
+
+\section{Surface-Sailing Power Data}
+
+Log 00000133 contains 3174 forward-motion samples satisfying the analysis
+filter and is used for the surface-sailing speed--power analysis.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Measured surface-sailing power and energy.}
+  \label{tab:navigation-summary}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Log & Battery/\si{mAh} & Duration/\si{min} & Energy/\si{Wh} &
+    Mean power/\si{W} & Mean current/\si{A} & Forward samples &
+    Mean forward speed/\si{m.s^{-1}} \\
+    \midrule
+    00000133 & 12000 & 12.19 & 2.56 & 12.59 & 0.514 & 3174 & 0.87 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{navigation_power_vs_speed.png}
+  \caption{GPS ground speed versus recorded power for log 00000133.}
+  \label{fig:navigation-power-speed}
+\end{figure}
+
+\section{Reference Energy-Intensity Ratio}
+\label{sec:ratio}
+
+Table~\ref{tab:speed-energy} gives the statistics obtained from the two
+target-centered windows. Individual samples are temporally correlated and
+are not treated as independent experimental repetitions. The standard
+deviation therefore describes within-window dispersion only.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Target-centered reference-window statistics.}
+  \label{tab:speed-energy}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llrrrrrr}
+    \toprule
+    Mode & Log & Window/\si{m.s^{-1}} & $N$ &
+    Mean speed/\si{m.s^{-1}} & Mean power/\si{W} &
+    Power SD/\si{W} & $e$ at nominal speed/\si{J.m^{-1}} \\
+    \midrule
+    Surface sailing & 00000133 & $[0.35,0.45)$ & 56 &
+      0.4013 & 7.8279 & 8.0553 & 19.5697 \\
+    Aerial flight & 00000157 & $[2.875,3.125)$ & 44 &
+      3.0023 & 587.6752 & 23.3854 & 195.8917 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Using the nominal window-center speeds,
+\begin{align}
+  e_a
+    &=\frac{587.6752}{3.0}
+      =\SI{195.8917}{J.m^{-1}},\\
+  e_w
+    &=\frac{7.8279}{0.4}
+      =\SI{19.5697}{J.m^{-1}},\\
+  \frac{e_a}{e_w}
+    &=\frac{195.8917}{19.5697}
+      =10.0099\approx10.
+  \label{eq:ratio-result}
+\end{align}
+Accordingly, the nominal planning coefficients at these explicitly selected
+reference conditions are
+\begin{equation}
+  c_w=1,\qquad c_a=10.
+\end{equation}
+The ratio is conditional on the selected ground-speed windows and on the
+recorded battery channels; it is not asserted to be invariant with speed,
+wind, water current, payload, or battery state.
+
+\section{Take-Off and Landing Energy}
+
+\subsection{Heuristically detected transition windows}
+
+Transition windows were identified from \datafile{CTUN.Alt} by the phase
+detection logic in \datafile{plot/plot_amphibious_power.py}. The
+``cruise altitude'' used by that procedure is the median altitude over the
+middle half of the predefined flight window. Take-off and landing boundaries
+are threshold-based, and landing windows may extend to the predefined flight
+window end. They should therefore be interpreted as analysis windows, not as
+event-verified liftoff-to-stabilization or descent-command-to-touchdown
+intervals.
+
+\begin{longtable}{llrrr}
+  \caption{Energy within the heuristically detected transition windows.}
+  \label{tab:transition-raw}\\
+  \toprule
+  Log & Window & Duration/\si{s} & Mean power/\si{W} & Energy/\si{kJ} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Log & Window & Duration/\si{s} & Mean power/\si{W} & Energy/\si{kJ} \\
+  \midrule
+  \endhead
+  00000157 & Take-off & 8.0037 & 619.02 & 4.9398 \\
+  00000157 & Landing & 179.9721 & 579.99 & 104.4111 \\
+  00000158 & Take-off & 7.1016 & 557.43 & 3.9880 \\
+  00000158 & Landing & 93.5494 & 583.59 & 54.6219 \\
+  00000161 & Take-off & 15.4084 & 654.00 & 10.1072 \\
+  00000161 & Landing & 129.7604 & 622.08 & 80.7517 \\
+  00000162 & Take-off & 17.7964 & 431.42 & 7.7057 \\
+  00000162 & Landing & 24.2394 & 479.45 & 11.6347 \\
+  \bottomrule
+\end{longtable}
+
+The 94--180\,s landing windows in logs 00000157--161 include prolonged
+approach or waiting periods and are not suitable as isolated landing-energy
+measurements. Log 00000162 provides the shortest paired windows and is used
+below only to document the stated engineering-equivalence calculation.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{takeoff_power.png}
+    \caption{Detected take-off windows}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{landing_power.png}
+    \caption{Detected landing windows}
+  \end{subfigure}
+  \caption{Power and altitude in the heuristically detected transition windows.}
+  \label{fig:transition-power}
+\end{figure}
+
+\subsection{\SI{3}{m}-equivalent engineering calculation for log 00000162}
+
+For log 00000162, the phase detector reports a middle-flight median altitude
+of
+\[
+  h_{\mathrm{nom}}=10.0135\,\mathrm{m}.
+\]
+This statistic is used as a \emph{nominal scaling height}; it is not claimed
+to equal the measured vertical displacement of either transition. The
+energies in the two detected windows are
+\begin{align}
+  E_{u,\mathrm{win}}&=\SI{7705.6513}{J},\\
+  E_{d,\mathrm{win}}&=\SI{11634.7491}{J}.
+\end{align}
+
+For engineering normalization, an explicit energy--height proportionality
+assumption is applied:
+\begin{equation}
+  E_{q,3\mathrm{m}}^{\mathrm{eq}}
+  =E_{q,\mathrm{win}}\frac{3}{h_{\mathrm{nom}}},
+  \qquad q\in\{u,d\}.
+  \label{eq:transition-height-scaling}
+\end{equation}
+This gives
+\begin{align}
+  E_{u,3\mathrm{m}}^{\mathrm{eq}}
+    &=7705.6513\frac{3}{10.0135}
+      =\SI{2308.59}{J},\\
+  E_{d,3\mathrm{m}}^{\mathrm{eq}}
+    &=11634.7491\frac{3}{10.0135}
+      =\SI{3485.73}{J}.
+\end{align}
+
+Using $e_w=\SI{19.5697}{J.m^{-1}}$ from the reference surface-sailing window,
+\begin{align}
+  \epsilon_u^{\mathrm{eq}}
+    &=\frac{2308.59}{19.5697}=117.97\approx120,\\
+  \epsilon_d^{\mathrm{eq}}
+    &=\frac{3485.73}{19.5697}=178.12\approx180.
+\end{align}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Engineering-equivalence calculation for log 00000162.}
+  \label{tab:three-meter}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Window & Nominal height/\si{m} & Duration/\si{s} &
+    Window energy/\si{kJ} & 3-m-equivalent energy/\si{kJ} &
+    Normalized result & Nominal weight \\
+    \midrule
+    Take-off & 10.0135 & 17.7964 & 7.7057 & 2.3086 & 117.97 & 120 \\
+    Landing & 10.0135 & 24.2394 & 11.6347 & 3.4857 & 178.12 & 180 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Thus, 120 and 180 are rounded nominal planning weights obtained under
+Eq.~\eqref{eq:transition-height-scaling}. They are not direct measurements
+of standardized \SI{3}{m} take-off and landing maneuvers.
+The proportionality assumption would need controlled multi-height or repeated
+\SI{3}{m} tests for independent validation.
+The higher landing energy relative to take-off is mainly attributed to a
+more conservative, slower descent: for a comparable vertical height in
+log~00000162, the detected landing window lasts \SI{24.24}{s}, markedly
+longer than the \SI{17.80}{s} take-off window, so the motors remain under
+load for a longer time and the integrated electrical energy is larger.
+
+\section{Conclusions}
+
+The following results are directly reproducible from the stated data and
+assumptions:
+\begin{enumerate}[label=(\arabic*)]
+  \item Mean powers over the four detected flight windows range from
+  approximately \SI{600}{W} to \SI{667}{W}.
+  \item The explicitly defined \SI{3.0}{m.s^{-1}} aerial-flight and
+  \SI{0.4}{m.s^{-1}} surface-sailing windows give a nominal
+  energy-intensity ratio of 10.0099, motivating $c_w=1$ and $c_a=10$
+  at those reference conditions.
+  \item The detected 00000162 take-off and landing windows contain
+  \SI{7.7057}{kJ} and \SI{11.6347}{kJ}, respectively.
+  Under the stated nominal-height proportionality assumption, the
+  \SI{3}{m}-equivalent normalized values are 117.97 and 178.12,
+  rounded to the nominal planning weights 120 and 180.
+\end{enumerate}
+
+\appendix
+\section{Raw Log Files Submitted with This Report}
+
+\begin{longtable}{p{0.20\textwidth}p{0.73\textwidth}}
+  \toprule
+  Mode & Raw log file \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Mode & Raw log file \\
+  \midrule
+  \endhead
+  Aerial flight & \datafile{Flight/Logs/00000157.BIN} \\
+  Aerial flight & \datafile{Flight/Logs/00000158.BIN} \\
+  Aerial flight & \datafile{Flight/Logs/00000161.BIN} \\
+  Aerial flight & \datafile{Flight/Logs/00000162.BIN} \\
+  Surface sailing & \datafile{Navigation/Logs/00000131.BIN} \\
+  Surface sailing & \datafile{Navigation/Logs/00000133.BIN} \\
+  \bottomrule
+\end{longtable}
+
+\section{Traceability Notes}
+
+The aerial-flight and surface-sailing summary values are taken from
+\datafile{Flight/Analysis/data/flight_power_summary.csv} and
+\datafile{Navigation/Analysis/data/navigation_power_summary.csv}.
+The target-centered reference statistics are calculated from the corresponding
+point CSV files using the intervals disclosed in Section~\ref{sec:ratio}.
+Transition-window energies and phase definitions are stored under
+\datafile{plot/data/}.
+
+\end{document}

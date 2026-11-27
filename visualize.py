@@ -1,3 +1,4 @@
+# 栅格、骨架、采样点和覆盖路径可视化。 / Grid, skeleton, sampling, and coverage visualization.
 ##V0.6 - Multi-stage visualization support
 import matplotlib.pyplot as plt
 import numpy as np
@@ -12,6 +13,7 @@ from typing import Optional
 plt.rcParams['font.sans-serif'] = ['DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 
+# 绘制地图、骨架及可选的采样点和覆盖路径。 / Plot the map, skeleton, and optional samples and coverage paths.
 def visualize_grid_map(
     grid_data,
     env_data,
@@ -178,6 +180,7 @@ def visualize_grid_map(
     # plt.show()  # 注释掉，避免阻塞，让两张图都能生成
 
 
+# 根据开关保存各类地图并显示启用的图窗。 / Save selected map figures and display enabled plot windows.
 def draw_main_maps(
     grid_data,
     env_data,
@@ -294,6 +297,7 @@ def draw_main_maps(
         plt.show()
 
 
+# 绘制栅格并统计实际显示的栅格类型。 / Draw grid cells and count the cell types actually displayed.
 def _draw_grid_cells(ax, grid_data):
     """Draw grid cells and return actual drawn grid statistics"""
     coordinates = grid_data['coordinates']
@@ -344,6 +348,7 @@ def _draw_grid_cells(ax, grid_data):
     return drawn_stats
 
 
+# 用纯色标出规划边界外的禁飞区域。 / Shade no-fly cells outside the planning boundary.
 def _draw_no_fly_zone(ax, grid_data):
     """仅将范围外栅格填成红色禁飞区（纯色、无栅格线），用于 show_grid=False 的覆盖路径-骨架路径图。
     使用 grid_type==-1 的栅格（与 GridGenerator 判定一致），边缘设为 none 避免出现栅格线。"""
@@ -366,6 +371,7 @@ def _draw_no_fly_zone(ax, grid_data):
             ax.add_patch(rect)
 
 
+# 在部分栅格中心标注通行成本。 / Label traversal costs at selected grid centers.
 def _draw_grid_costs(ax, grid_data, cost_calculator, max_grids_to_show=100):
     """Draw grid cost numbers"""
     coordinates = grid_data['coordinates']
@@ -417,6 +423,7 @@ def _draw_grid_costs(ax, grid_data, cost_calculator, max_grids_to_show=100):
                            edgecolor='none', 
                            alpha=0.8))
 
+# 根据嵌套层级绘制水域外轮廓和孔洞。 / Draw water exteriors and holes according to their nesting hierarchy.
 def _draw_water_bodies(ax, env_data, show_labels=True):
     """Draw original water body boundaries, considering hierarchy relationships"""
     water_with_hole = env_data["water_with_hole"]
@@ -431,6 +438,7 @@ def _draw_water_bodies(ax, env_data, show_labels=True):
                 contained_water_ids.update(hole['contained_waters'])
     
     
+    # 绘制单个水域并按需填充孔洞。 / Draw one water body with optional hole filling.
     def draw_single_water(w, alpha=0.3, fill_holes=True):
         """
         Draw single water body
@@ -561,6 +569,7 @@ def _draw_water_bodies(ax, env_data, show_labels=True):
             # Water bodies inside holes usually have no holes themselves, but set fill_holes=False for consistency
             draw_single_water(w, fill_holes=False)
 
+# 绘制任务区域的外边界。 / Draw the outer boundary of the mission area.
 def _draw_boundary(ax, env_data):
     """Draw boundary"""
     boundary_polygon = env_data["boundary_polygon"]
@@ -569,6 +578,7 @@ def _draw_boundary(ax, env_data):
     ax.plot(closed_boundary[:, 0], closed_boundary[:, 1], 
            'k-', linewidth=3, label='Boundary')
 
+# 绘制沿边巡检采样点及可选编号。 / Draw boundary inspection samples and optional point numbers.
 def _draw_inspection_points(ax, inspection_points, show_numbers=False):
     """
     Draw inspection sampling points on the grid map
@@ -596,6 +606,7 @@ def _draw_inspection_points(ax, inspection_points, show_numbers=False):
                    zorder=11)
 
 
+# 绘制无孔水域与聚类水域的核心点。 / Draw core points for simple and clustered water bodies.
 def _draw_core_points(ax, core_points):
     """Draw water body core points."""
 
@@ -637,6 +648,7 @@ def _draw_core_points(ax, core_points):
             )
 
 
+# 绘制聚类凸包与水域相交得到的块边界。 / Draw block boundaries formed by intersecting cluster hulls with waters.
 def _draw_cluster_hulls(ax, env_data, core_points, color="#FF0000"):
     """Draw cluster boundaries as intersection of cluster hull and water polygon."""
     if not core_points:
@@ -731,6 +743,7 @@ def _draw_cluster_hulls(ax, env_data, core_points, color="#FF0000"):
                 label_added = True
 
 
+# 判断凸包是否与已有水域边界近似重合。 / Check whether a hull approximately matches an existing water boundary.
 def _is_same_boundary(hull_poly: ShapelyPolygon, outer_poly: Optional[ShapelyPolygon], hole_polys, tolerance: float = 1.0) -> bool:
     """Check whether the hull polygon coincides with existing water boundaries."""
     if outer_poly and outer_poly.symmetric_difference(hull_poly).area <= tolerance:
@@ -742,6 +755,7 @@ def _is_same_boundary(hull_poly: ShapelyPolygon, outer_poly: Optional[ShapelyPol
 
     return False
 
+# 绘制 A* 搜索结果及相关端点。 / Draw an A* search result and its endpoints.
 def _draw_a_star_path(ax, path_result):
     """
     绘制A*算法计算出的路径
@@ -824,6 +838,7 @@ def _draw_a_star_path(ax, path_result):
         )
 
 
+# 按 TSP 访问顺序绘制核心点之间的骨架路径。 / Draw skeleton paths between core points in TSP order.
 def _draw_tsp_tour(ax, tsp_tour_result):
     """
     绘制TSP访问顺序路径
@@ -1044,6 +1059,7 @@ def _draw_tsp_tour(ax, tsp_tour_result):
     print(f"    显示标注的段数: {len(segments_to_label)}")
 
 
+# 绘制备用覆盖策略生成的块内路径。 / Draw block paths produced by the alternative coverage strategy.
 def _draw_coverage_paths(ax, coverage_result):
     """
     绘制覆盖巡检路径
@@ -1130,6 +1146,7 @@ def _draw_coverage_paths(ax, coverage_result):
     print(f"    水域块数: {len(coverage_paths)}")
 
 
+# 为栅格类型和路径元素添加图例。 / Add a legend for grid types and path elements.
 def _add_grid_legend(ax, coverage_result=None):
     """Add grid legend"""
     from matplotlib.patches import Patch
@@ -1166,6 +1183,7 @@ def _add_grid_legend(ax, coverage_result=None):
               bbox_to_anchor=(0, 1.1), ncol=1, frameon=True, 
               prop={'family': 'Times New Roman', 'weight': 'bold'})
 
+# 标注实际绘制的栅格统计信息。 / Annotate statistics for the grid cells actually drawn.
 def _add_grid_statistics(ax, drawn_stats):
     """Add grid statistics based on actually drawn grids"""
     if drawn_stats is None:
@@ -1192,6 +1210,7 @@ No-Fly Zones: {boundary_grids}"""
            bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.8),
            fontsize=10, family='Times New Roman', fontweight='bold')
 
+# 绘制水域、边界、采样点及路径分析视图。 / Plot waters, boundaries, samples, and path analysis views.
 def plot_path(sampling_points, water_with_hole, water_no_hole, boundary_polygon):
     """
     Visualize water bodies, sampling points and boundaries.
@@ -1204,6 +1223,7 @@ def plot_path(sampling_points, water_with_hole, water_no_hole, boundary_polygon)
     plt.figure(figsize=(10, 10))
     ax = plt.gca()
 
+    # 绘制指定水域列表中的外环和孔洞。 / Plot exteriors and holes for the supplied water bodies.
     def plot_water(water_list):
         for w in water_list:
             # Outer contour
@@ -1246,6 +1266,7 @@ def plot_path(sampling_points, water_with_hole, water_no_hole, boundary_polygon)
         water_polygons.append((main_poly, holes))
 
     # 找到适合的轨迹（只在蓝色水域内）
+    # 判断绘图分析中的坐标是否位于水域内。 / Check water membership for coordinates used in plot analysis.
     def is_in_water(x, y):
         point = np.array([[x, y]])
         for i, (main_poly, holes) in enumerate(water_polygons):
@@ -1570,6 +1591,7 @@ def plot_path(sampling_points, water_with_hole, water_no_hole, boundary_polygon)
 #     plt.show()
 
 
+# 用绿色标出首块覆盖路径的起点。 / Mark the first block coverage start in green.
 def _draw_block1_coverage_start(ax, start_point):
     """
     绘制第一个水域块覆盖路径的起点（绿色点，在水域边界上，样式与其他水域块起点一致）
@@ -1593,6 +1615,7 @@ def _draw_block1_coverage_start(ax, start_point):
     )
 
 
+# 用红色标出首块覆盖路径的出口。 / Mark the first block coverage exit in red.
 def _draw_block1_coverage_exit(ax, exit_point):
     """
     绘制第一个水域块覆盖路径的终点（红色圆点，在水域边界上，样式与其他水域块终点一致）
@@ -1616,6 +1639,7 @@ def _draw_block1_coverage_exit(ax, exit_point):
     )
 
 
+# 按访问顺序连接首块水域的采样点。 / Connect the first block samples in tour order.
 def _draw_block1_coverage_path(ax, sampling_points, tour_order):
     """
     绘制第一个水域块的覆盖路径
@@ -1661,6 +1685,7 @@ def _draw_block1_coverage_path(ax, sampling_points, tour_order):
     print(f"  ✓ 第一个水域块覆盖路径绘制完成")
 
 
+# 绘制所有已加载或已求解水域块的覆盖路径。 / Draw coverage paths for all loaded or solved water blocks.
 def _draw_all_blocks_coverage_paths(ax, all_blocks_coverage_paths):
     """
     绘制所有水域块的覆盖路径（按 tour_order 连线的路径）
@@ -1700,6 +1725,7 @@ def _draw_all_blocks_coverage_paths(ax, all_blocks_coverage_paths):
     print(f"  绘制各块覆盖路径，共 {len(all_blocks_coverage_paths)} 块")
 
 
+# 绘制首块水域的覆盖采样点。 / Draw coverage samples for the first water block.
 def _draw_block1_sampling_points(ax, sampling_points):
     """
     绘制第一个水域块的采样点（黑色小点）
@@ -1727,6 +1753,7 @@ def _draw_block1_sampling_points(ax, sampling_points):
     )
 
 
+# 为各水域块使用不同颜色绘制采样点。 / Draw each water block's samples in a distinct color.
 def _draw_all_blocks_sampling_points(ax, all_blocks_coverage_paths):
     """
     绘制所有水域块的采样点（每块一色，便于区分）
@@ -1758,6 +1785,7 @@ def _draw_all_blocks_sampling_points(ax, all_blocks_coverage_paths):
         )
 
 
+# 标出第二块水域的入口和出口。 / Mark the second water block's entrance and exit.
 def _draw_second_water_entry_exit_points(ax, start_point, exit_point):
     """
     绘制第二个水域块的起点和终点
@@ -1801,6 +1829,7 @@ def _draw_second_water_entry_exit_points(ax, start_point, exit_point):
         print(f"    ⚠ 第二个水域块终点为None，无法绘制")
 
 
+# 绘制中间水域块的覆盖入口和出口。 / Draw coverage entrances and exits for intermediate blocks.
 def _draw_all_water_entry_exit_points(ax, all_water_entry_exit_points):
     """
     绘制所有中间水域块的起点和终点（包括最后一个水域块的起点）
@@ -1846,6 +1875,7 @@ def _draw_all_water_entry_exit_points(ax, all_water_entry_exit_points):
             )
 
 
+# 按骨架访问顺序标注水域块编号。 / Label water blocks by their skeleton visit order.
 def _draw_water_block_number_labels(ax, all_water_entry_exit_points, first_block_coverage_start=None):
     """
     在各水域块旁绘制小数字，表示骨架路径访问的第几块。
@@ -1875,6 +1905,7 @@ def _draw_water_block_number_labels(ax, all_water_entry_exit_points, first_block
         ax.text(x, y + dy, str(block_no), fontsize=fontsize, color=color, ha='center', va='bottom', zorder=zorder, fontweight='bold')
 
 
+# 统一绘制所有水域块的绿色入口和红色出口。 / Draw green entrances and red exits consistently for all blocks.
 def _draw_water_entry_exit_points(ax, all_water_entry_exit_points):
     """
     绘制所有水域块（单连通+聚类）的起点和终点，统一风格：绿色起点、红色终点。
@@ -1933,6 +1964,7 @@ def _draw_water_entry_exit_points(ax, all_water_entry_exit_points):
             )
 
 
+# 为第二个访问的水域块添加文字标记。 / Add a text label for the second visited water block.
 def _draw_second_water_label(ax, env_data, water_idx):
     """
     在图中标出水域块2

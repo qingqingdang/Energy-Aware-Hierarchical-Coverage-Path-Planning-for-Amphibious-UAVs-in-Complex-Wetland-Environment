@@ -1,3 +1,4 @@
+# 按入口出口方向布置块内覆盖采样点。 / Coverage sampling aligned with block entry and exit directions.
 """
 水域块覆盖路径采样点生成模块（通用）
 
@@ -13,6 +14,7 @@ from shapely.prepared import prep
 from shapely.ops import unary_union
 
 
+# 以入口出口方向建立采样基向量并过滤水域外和禁飞区点。 / Sample in an entry-exit basis and filter points outside water or in no-fly zones.
 def generate_water_sampling_points(
     grid_data: Dict,
     water_info: Dict,
@@ -175,6 +177,7 @@ def generate_water_sampling_points(
     return complete_sampling_points
 
 
+# 预留单块覆盖路径接口，当前尚未实现。 / Reserve the single-block coverage interface; currently unimplemented.
 def generate_water_coverage_path(
     grid_data: Dict,
     water_info: Dict,

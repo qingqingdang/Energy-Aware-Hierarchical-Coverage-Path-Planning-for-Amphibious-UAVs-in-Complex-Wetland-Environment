@@ -1,12 +1,15 @@
+# 经纬度与局部平面坐标转换。 / Geographic and local planar coordinate conversion.
 ##V0.2
 from math import sin, cos, sqrt, atan2, radians, degrees
 import numpy as np
+# 保存局部坐标原点并提供地理坐标转换。 / Store a local origin and provide geographic coordinate conversion.
 class LLCCV:
     """
     Cartesian to geographical coordinates and vice versa object. Each instance of the class has an origin, and uses this
     origin to perform transformations to convert between cartesian space (meters) and geographical space (latitude,
     longitude).
     """
+    # 使用经纬度顺序的原点初始化转换器。 / Initialize the converter with an origin ordered as longitude, latitude.
     def __init__(self, origin):
         """
         Parameters:
@@ -19,6 +22,7 @@ class LLCCV:
         self.conversion_boundaries = [[], []]
         self.conversion_vector = None
 
+    # 将经纬度顺序的坐标转换为局部米制坐标。 / Convert a longitude-latitude point to local coordinates in meters.
     def get_cartesian(self, point):
         """
         Parameters:
@@ -43,6 +47,7 @@ class LLCCV:
         self.conversion_boundaries[1].append([degrees(lon2), degrees(lat2)])
         return [x, y]
 
+    # 使用已记录对应点拟合并反算纬度和经度。 / Fit recorded coordinate pairs to recover latitude and longitude.
     def get_geographic(self, point):
         """
         Parameters:

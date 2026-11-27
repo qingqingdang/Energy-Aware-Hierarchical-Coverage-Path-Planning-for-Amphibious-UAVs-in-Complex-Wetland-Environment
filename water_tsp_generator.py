@@ -1,3 +1,4 @@
+# 固定入口出口的 Path TSP 文件生成。 / Path TSP file generation with fixed entry and exit points.
 """
 水域块采样点 TSP/PAR 文件生成模块（通用）
 
@@ -14,6 +15,7 @@ import numpy as np
 VIRTUAL_NODE_PENALTY = 12345000
 
 
+# 添加虚拟节点以固定入口出口，写出 Path TSP 和 LKH 参数文件。 / Add a dummy node to fix endpoints and write Path TSP and LKH parameter files.
 def generate_water_tsp_files(
     cost_matrix: np.ndarray,
     sampling_points: list,

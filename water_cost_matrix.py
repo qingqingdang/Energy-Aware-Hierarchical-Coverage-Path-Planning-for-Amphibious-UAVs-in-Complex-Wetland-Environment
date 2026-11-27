@@ -1,3 +1,4 @@
+# 块内采样点之间的分段能量成本。 / Segment-based energy costs between block samples.
 """
 水域块采样点成本矩阵计算模块（通用）
 
@@ -15,6 +16,7 @@ from shapely.ops import unary_union
 import time
 
 
+# 按水域、陆地和边界外分段计算采样点能量成本矩阵。 / Build the sample energy matrix from water, land, and out-of-boundary segments.
 def calculate_sampling_points_cost_matrix(
     sampling_points: List[List[float]],
     water_polygon: Polygon,
@@ -104,6 +106,7 @@ def calculate_sampling_points_cost_matrix(
     return cost_matrix, info_dict
 
 
+# 按线段穿过的区域长度计算两点间成本并缩放为整数。 / Weight segment lengths by terrain and scale the pair cost to an integer.
 def _calculate_point_pair_cost(
     point_a: List[float],
     point_b: List[float],
@@ -161,6 +164,7 @@ def _calculate_point_pair_cost(
                         segment_points.append(p)
         
         # 按距离起点的距离排序分段点
+        # 计算交点到线段起点的距离以排序分段。 / Measure distance from a split point to the segment start for ordering.
         def distance_to_start(point):
             return Point(point_a).distance(point)
         

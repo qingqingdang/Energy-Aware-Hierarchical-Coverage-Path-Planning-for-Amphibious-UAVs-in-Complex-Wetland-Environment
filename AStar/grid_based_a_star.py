@@ -1,3 +1,4 @@
+# 主流程使用的能量成本栅格 A*。 / Energy-weighted grid A* used by the main workflow.
 """
 基于栅格的A*路径规划算法 (V0.1)
 
@@ -10,9 +11,11 @@ import numpy as np
 from typing import List, Tuple, Optional, Dict, Any
 
 
+# 在带地形成本的栅格上执行八邻域 A* 规划。 / Plan with eight-neighbor A* on a terrain-weighted grid.
 class GridBasedAStar:
     """基于栅格的A*路径规划器"""
     
+    # 缓存地图边界、地形数据和成本计算器。 / Cache map bounds, terrain data, and the cost calculator.
     def __init__(self, grid_data: dict, cost_calculator):
         """
         初始化基于栅格的A*规划器
@@ -39,8 +42,10 @@ class GridBasedAStar:
         # 8方向移动模型（上下左右 + 4个对角线）
         self.motion = self._get_motion_model()
     
+    # 记录栅格索引、累计成本及父节点。 / Store grid indices, accumulated cost, and the parent node.
     class Node:
         """A*节点"""
+        # 初始化节点行列、累计成本、启发式成本和父节点。 / Initialize node indices, accumulated and heuristic costs, and parent.
         def __init__(self, row: int, col: int, g_cost: float, parent: Optional['Node'] = None):
             self.row = row
             self.col = col
@@ -49,12 +54,15 @@ class GridBasedAStar:
             self.f_cost = 0.0     # f = g + h
             self.parent = parent
         
+        # 按行列坐标判断两个搜索节点是否相同。 / Compare search nodes by row and column coordinates.
         def __eq__(self, other):
             return self.row == other.row and self.col == other.col
         
+        # 使用行列坐标生成节点哈希以支持集合查询。 / Hash row and column coordinates for set membership.
         def __hash__(self):
             return hash((self.row, self.col))
     
+    # 定义水平、竖直和对角线八个移动方向。 / Define eight cardinal and diagonal motion directions.
     def _get_motion_model(self) -> List[Tuple[int, int, float]]:
         """
         获取移动模型
@@ -73,6 +81,7 @@ class GridBasedAStar:
             (-1, -1, math.sqrt(2)), # 左下
         ]
     
+    # 将平面坐标转换为栅格行列索引。 / Convert planar coordinates to grid row and column indices.
     def world_to_grid(self, x: float, y: float) -> Optional[Tuple[int, int]]:
         """
         将世界坐标转换为栅格索引
@@ -90,6 +99,7 @@ class GridBasedAStar:
             return (row, col)
         return None
     
+    # 将行列索引转换为栅格中心的平面坐标。 / Convert grid indices to the planar coordinates of a cell center.
     def grid_to_world(self, row: int, col: int) -> Tuple[float, float]:
         """
         将栅格索引转换为世界坐标
@@ -100,6 +110,7 @@ class GridBasedAStar:
         """
         return (self.coordinates[row, col, 0], self.coordinates[row, col, 1])
     
+    # 以欧氏距离估计到目标节点的剩余成本。 / Estimate the remaining cost using Euclidean distance.
     def _heuristic(self, node1: Node, node2: Node) -> float:
         """
         计算启发式成本（欧几里得距离）
@@ -113,6 +124,7 @@ class GridBasedAStar:
         # 使用欧几里得距离作为启发式
         return math.sqrt(dx * dx + dy * dy)
     
+    # 检查栅格索引范围及单元通行有效性。 / Check grid index bounds and cell traversability.
     def _is_valid_node(self, row: int, col: int) -> bool:
         """
         检查节点是否有效（在范围内且可通行）
@@ -131,6 +143,7 @@ class GridBasedAStar:
         
         return True
     
+    # 从成本计算器取得相邻节点间的移动成本。 / Obtain neighboring-node movement cost from the cost calculator.
     def _get_movement_cost(self, from_row: int, from_col: int, 
                           to_row: int, to_col: int) -> float:
         """
@@ -145,6 +158,7 @@ class GridBasedAStar:
         to_pos = (to_row, to_col)
         return self.cost_calculator.calculate_movement_cost(self.grid_data, from_pos, to_pos)
     
+    # 执行 A* 搜索并返回路径、成本、距离或失败原因。 / Run A* and return the path, cost, distance, or failure reason.
     def plan(self, start_x: float, start_y: float, 
              goal_x: float, goal_y: float) -> Dict[str, Any]:
         """

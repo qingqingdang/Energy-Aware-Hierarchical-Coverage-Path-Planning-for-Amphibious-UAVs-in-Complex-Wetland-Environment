@@ -1,3 +1,4 @@
+# 备用扫描式覆盖路径生成。 / Alternative scan-based coverage generation.
 """
 覆盖巡检路径生成模块 (V0.1 - 方法1)
 
@@ -22,6 +23,7 @@ from shapely.geometry import Polygon, Point, LineString, LinearRing
 from shapely.ops import unary_union
 
 
+# 使用备用扫描策略为各水域生成覆盖路径。 / Generate water coverage paths using the alternative scan strategy.
 def generate_coverage_paths(
     tsp_tour_result: dict,
     env_data: dict,
@@ -154,6 +156,7 @@ def generate_coverage_paths(
     }
 
 
+# 建立核心点索引到所属水域的映射。 / Map core point indices to their water bodies.
 def _create_water_info_map(merged_points, water_with_hole, water_no_hole):
     """
     创建从核心点索引到水域信息的映射
@@ -195,6 +198,7 @@ def _create_water_info_map(merged_points, water_with_hole, water_no_hole):
     return water_info_map
 
 
+# 根据骨架连接计算首块水域的入口和出口。 / Derive entry and exit points for the first water block.
 def _calculate_first_water_entry_exit(
     from_idx: int, to_idx: int,
     merged_points: List[dict],
@@ -261,6 +265,7 @@ def _calculate_first_water_entry_exit(
     return entry_point, exit_point
 
 
+# 根据相邻骨架段计算指定水域的入口和出口。 / Derive water entry and exit points from adjacent skeleton segments.
 def _calculate_water_entry_exit(
     from_idx: int, to_idx: int,
     merged_points: List[dict],
@@ -341,6 +346,7 @@ def _calculate_water_entry_exit(
     return entry_point, exit_point
 
 
+# 寻找线段与水域外边界的单个交点。 / Find one intersection between a segment and a water exterior.
 def _find_line_polygon_intersection(
     line: LineString,
     polygon: Polygon,
@@ -391,6 +397,7 @@ def _find_line_polygon_intersection(
     return None
 
 
+# 提取线段与水域外边界的所有交点。 / Extract all intersections with the water exterior.
 def _find_all_line_polygon_intersections(
     line: LineString,
     polygon: Polygon
@@ -422,6 +429,7 @@ def _find_all_line_polygon_intersections(
     return points
 
 
+# 沿交替方向的扫描线生成之字形覆盖路径。 / Build a zigzag coverage path with alternating scan lines.
 def _generate_zigzag_coverage(
     water_info: dict,
     start_point: List[float],
@@ -605,6 +613,7 @@ def _generate_zigzag_coverage(
     return coverage_points
 
 
+# 预留螺旋扫描接口，当前返回 None。 / Reserve the spiral scan interface; currently returns None.
 def _generate_spiral_coverage(
     water_info: dict,
     start_point: List[float],

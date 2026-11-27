@@ -1,3 +1,4 @@
+# 水域块采样、LKH 覆盖求解及并行调度。 / Water block sampling, LKH coverage solving, and parallel scheduling.
 """
 水域块覆盖路径处理模块（通用：任意块号）
 
@@ -34,6 +35,7 @@ COVERAGE_PATH_FILENAME_PATTERN = "block_{:02d}_coverage_path.txt"
 DEFAULT_COVERAGE_WORKER_CAP = 12
 
 
+# 选择完整无孔水域或聚类凸包与水域的交集。 / Select a simple water polygon or intersect a cluster hull with its water body.
 def _resolve_coverage_polygon(
     water_info: Dict,
     water_type: str,
@@ -74,6 +76,7 @@ def _resolve_coverage_polygon(
     return coverage_poly
 
 
+# 为入口和出口有效的水域块组装覆盖计算任务。 / Build coverage jobs for blocks with valid entry and exit points.
 def build_coverage_block_jobs(
     n_blocks: int,
     tour_order: List[int],
@@ -149,6 +152,7 @@ def build_coverage_block_jobs(
     return jobs
 
 
+# 在可序列化的模块级任务中求解单块覆盖路径。 / Solve one block in a serializable module-level worker.
 def process_coverage_block_job(job: Dict) -> Dict:
     """模块级 worker：处理单个覆盖路径任务（可被 ProcessPoolExecutor pickle）。"""
     block_no = job["block_no"]
@@ -185,6 +189,7 @@ def process_coverage_block_job(job: Dict) -> Dict:
     }
 
 
+# 串行或并行处理水域块并收集覆盖结果。 / Process blocks serially or in parallel and collect coverage results.
 def run_coverage_blocks(
     jobs: List[Dict],
     use_parallel: bool = True,
@@ -202,6 +207,7 @@ def run_coverage_blocks(
     n = len(jobs)
     t0 = time.perf_counter()
 
+    # 收集单块采样点和访问顺序并报告异常。 / Collect one block's samples and tour and report errors.
     def _collect(res: Dict):
         bn = res["block_no"]
         if res.get("error"):
@@ -247,6 +253,7 @@ def run_coverage_blocks(
     return results
 
 
+# 从块结果文件恢复采样点及零基访问顺序。 / Restore samples and zero-based tours from block result files.
 def load_coverage_paths_from_files(
     coverage_paths_dir: str,
 ) -> Dict[int, Dict]:
@@ -325,6 +332,7 @@ def load_coverage_paths_from_files(
     return result
 
 
+# 完成单块采样、成本计算、LKH 求解及覆盖路径保存。 / Sample one block, calculate costs, solve with LKH, and save coverage.
 def process_water_block_coverage(
     block_no: int,
     water_info: Dict,
@@ -363,6 +371,7 @@ def process_water_block_coverage(
     :param verbose: 详细日志开关（并行时建议 False）
     :return: (start_point, sampling_points, tour_order, exit_point)
     """
+    # 按详细日志开关输出当前水域块的信息。 / Print block messages when verbose logging is enabled.
     def _log(msg):
         if verbose:
             print(msg)
@@ -502,6 +511,7 @@ def process_water_block_coverage(
     return out_start, out_sampling_points, out_tour_order, out_exit
 
 
+# 兼容旧接口并委托通用流程处理第一块水域。 / Preserve the legacy interface by delegating the first block to the general workflow.
 def process_first_block_coverage(
     tsp_tour_result: Dict,
     water_no_hole: List[Dict],

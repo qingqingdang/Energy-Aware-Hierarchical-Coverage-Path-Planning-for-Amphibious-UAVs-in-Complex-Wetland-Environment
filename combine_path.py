@@ -1,3 +1,4 @@
+# 块内覆盖路径与块间骨架路径拼接。 / Joining coverage paths and inter-block skeleton paths.
 """
 整体路径合并模块
 
@@ -9,6 +10,7 @@ import os
 from typing import Dict, List, Optional, Tuple
 
 
+# 按访问顺序展开块内采样点坐标。 / Expand block sampling coordinates in tour order.
 def _get_coverage_path_points(
     sampling_points: List[List[float]],
     tour_order: List[int],
@@ -19,6 +21,7 @@ def _get_coverage_path_points(
     return [list(sampling_points[i]) for i in tour_order if i < len(sampling_points)]
 
 
+# 获取两个核心点之间方向正确的骨架路径。 / Retrieve the skeleton path in the requested direction.
 def _get_skeleton_path_between_cores(
     paths_dict: Dict,
     from_idx: int,
@@ -38,6 +41,7 @@ def _get_skeleton_path_between_cores(
     return path
 
 
+# 截取骨架路径中连接出口和下一入口的部分。 / Extract the skeleton segment from an exit to the next entrance.
 def _skeleton_segment_exit_to_entrance(
     path_core_to_core: List[List[float]],
     exit_point: List[float],
@@ -51,6 +55,7 @@ def _skeleton_segment_exit_to_entrance(
     if not path_core_to_core:
         return [list(exit_point), list(start_point)]
 
+    # 计算两点平方距离以定位最近的路径点。 / Compute squared distance to locate the nearest path point.
     def dist2(p, q):
         return (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2
 
@@ -71,6 +76,7 @@ def _skeleton_segment_exit_to_entrance(
     return [list(exit_point)] + mid + [list(start_point)]
 
 
+# 依次拼接块内覆盖路径与块间骨架连接段。 / Join block coverage paths with inter-block skeleton segments.
 def build_combined_path(
     all_blocks_coverage_paths: Dict,
     tsp_tour_result: Dict,
@@ -151,6 +157,7 @@ def build_combined_path(
     return full_path, info_dict
 
 
+# 将整体路径保存为每行 x y 的文本。 / Save the combined path as one x y pair per line.
 def save_combined_path(
     full_path: List[List[float]],
     output_dir: str,

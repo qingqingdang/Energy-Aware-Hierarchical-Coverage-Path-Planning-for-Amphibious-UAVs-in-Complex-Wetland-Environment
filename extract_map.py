@@ -1,3 +1,4 @@
+# 地图坐标转换、水域层级和边界采样。 / Map coordinate conversion, water hierarchy, and boundary sampling.
 ##V0.2.2
 from shapely.geometry import Polygon, LineString
 from shapely.ops import unary_union
@@ -9,9 +10,11 @@ import os
 import subprocess
 
 # ───────────────────────────────────────────────
+# 将纬经度环转换为以米为单位的平面坐标。 / Convert a latitude-longitude ring to planar coordinates in meters.
 def ll_ring_to_cart(ring_ll, conv):
     return [conv.get_cartesian([lon, lat]) for lat, lon in ring_ll]
 
+# 识别孔洞中的嵌套水域并记录层级关系。 / Identify waters nested in holes and record their hierarchy.
 def analyze_water_hierarchy(water_terrain, conv, debug=False):
     """
     分析水域层级关系
@@ -101,6 +104,7 @@ def analyze_water_hierarchy(water_terrain, conv, debug=False):
     
     return hierarchy_results
 
+# 将水域、孔洞和包含关系写入结构报告。 / Write water bodies, holes, and containment relationships to a report.
 def save_hierarchy_to_file(hierarchy_results, filename="map_structure.txt"):
     """
     将水域层级结构保存到文本文件
@@ -180,11 +184,13 @@ def save_hierarchy_to_file(hierarchy_results, filename="map_structure.txt"):
     
     return filepath
 
+# 转换外环和孔洞并构造平面多边形。 / Convert exterior and hole rings into a planar Shapely polygon.
 def ll_poly_to_cart_shapely(poly_ll, conv):
     outer = ll_ring_to_cart(poly_ll[0], conv)
     holes = [ll_ring_to_cart(r, conv) for r in poly_ll[1:]] if len(poly_ll) > 1 else []
     return Polygon(outer, holes)
 
+# 提取多边形外环与孔洞的 NumPy 坐标数组。 / Extract NumPy coordinate arrays for exterior and interior rings.
 def shapely_to_np_rings(shape):
     polys = [shape] if isinstance(shape, Polygon) else list(shape.geoms)
     rings = []
@@ -194,6 +200,7 @@ def shapely_to_np_rings(shape):
         rings.append((outer, holes))
     return rings
 
+# 按给定距离间隔在线上插值采样。 / Interpolate points along a line at the given distance interval.
 def sample_line(line: LineString, step: float):
     samples = []
     d = 0.0
@@ -203,6 +210,7 @@ def sample_line(line: LineString, step: float):
     return np.array(samples)
 # ───────────────────────────────────────────────
 
+# 转换环境坐标、内缩边界采样并提取水域层级。 / Convert environment coordinates, sample inset boundaries, and extract water hierarchy.
 def extract_env_cartesian(env_obj, shrink_dist=0.5, sample_dist=10):
     lat0, lon0 = env_obj.starting_position[0]
     conv = lc.LLCCV([lon0, lat0])
@@ -428,6 +436,7 @@ def extract_env_cartesian(env_obj, shrink_dist=0.5, sample_dist=10):
 #         "sampling_points": sampling_points
 #     }
 
+# 独立加载环境并生成地图结构报告。 / Load an environment independently and generate its structure report.
 def generate_map_structure_file(env_obj=None, output_filename="map_structure.txt"):
     """
     独立函数：生成地图结构文件

@@ -1,3 +1,4 @@
+# 独立的 A* 变体与跳点搜索示例。 / Standalone A* variants and jump point search example.
 """
 a star variants
 author: Sarim Mehdi(muhammadsarim.mehdi@studio.unibo.it)
@@ -21,6 +22,7 @@ max_corner = 5
 w, epsilon, upper_bound_depth = 1, 4, 500
 
 
+# 向障碍物列表和占用字典添加水平墙。 / Add a horizontal wall to obstacle lists and the occupancy dictionary.
 def draw_horizontal_line(start_x, start_y, length, o_x, o_y, o_dict):
     for i in range(start_x, start_x + length):
         for j in range(start_y, start_y + 2):
@@ -29,6 +31,7 @@ def draw_horizontal_line(start_x, start_y, length, o_x, o_y, o_dict):
             o_dict[(i, j)] = True
 
 
+# 向障碍物列表和占用字典添加竖直墙。 / Add a vertical wall to obstacle lists and the occupancy dictionary.
 def draw_vertical_line(start_x, start_y, length, o_x, o_y, o_dict):
     for i in range(start_x, start_x + 2):
         for j in range(start_y, start_y + length):
@@ -37,6 +40,7 @@ def draw_vertical_line(start_x, start_y, length, o_x, o_y, o_dict):
             o_dict[(i, j)] = True
 
 
+# 沿两点间栅格检查是否存在无遮挡视线。 / Check grid cells between two points for a clear line of sight.
 def in_line_of_sight(obs_grid, x1, y1, x2, y2):
     t = 0
     while t <= 0.5:
@@ -53,6 +57,7 @@ def in_line_of_sight(obs_grid, x1, y1, x2, y2):
     return True, dist
 
 
+# 从障碍物布局中提取用于跳点搜索的关键点。 / Extract key points from obstacles for jump point search.
 def key_points(o_dict):
     offsets1 = [(1, 0), (0, 1), (-1, 0), (1, 0)]
     offsets2 = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
@@ -112,7 +117,9 @@ def key_points(o_dict):
     return c_list + e_list
 
 
+# 封装可配置的 A* 变体和跳点搜索示例。 / Encapsulate configurable A* variants and jump point search examples.
 class SearchAlgo:
+    # 初始化搜索网格、节点成本及开放集合。 / Initialize the search grid, node costs, and open set.
     def __init__(self, obs_grid, goal_x, goal_y, start_x, start_y,
                  limit_x, limit_y, corner_list=None):
         self.start_pt = [start_x, start_y]
@@ -149,6 +156,7 @@ class SearchAlgo:
              'open': True, 'in_open_list': True}
         self.open_set.append(self.all_nodes[tuple(self.start_pt)])
 
+    # 按直线和对角移动权重计算启发式距离。 / Compute heuristic distance using cardinal and diagonal step weights.
     @staticmethod
     def get_hval(x1, y1, x2, y2):
         x, y = x1, y1
@@ -161,6 +169,7 @@ class SearchAlgo:
             x, y = x + np.sign(x2 - x), y + np.sign(y2 - y)
         return val
 
+    # 沿给定方向查找允许跳跃的最远位置。 / Find the farthest allowed jump along the given direction.
     def get_farthest_point(self, x, y, i, j):
         i_temp, j_temp = i, j
         counter = 1
@@ -177,6 +186,7 @@ class SearchAlgo:
                 break
         return i_temp - 2*i, j_temp - 2*j, counter, got_goal
 
+    # 通过扩展关键跳点执行路径搜索。 / Search for a path by expanding key jump points.
     def jump_point(self):
         """Jump point: Instead of exploring all empty spaces of the
         map, just explore the corners."""
@@ -264,6 +274,7 @@ class SearchAlgo:
             plt.title('Jump Point')
             plt.show()
 
+    # 根据全局开关执行带可选策略的 A* 搜索。 / Run A* with optional strategies selected by global switches.
     def a_star(self):
         """Beam search: Maintain an open list of just 30 nodes.
         If more than 30 nodes, then get rid of nodes with high
@@ -403,6 +414,7 @@ class SearchAlgo:
         if show_animation:
             plt.show()
 
+    # 计算候选节点成本并更新前驱和开放集合。 / Compute candidate costs and update predecessors and the open set.
     def update_node_cost(self, cand_pt, curr_f_thresh, current_node,
                          f_cost_list, no_valid_f, offset, w):
         if not self.obs_grid[tuple(cand_pt)] and \
@@ -430,6 +442,7 @@ class SearchAlgo:
         return no_valid_f
 
 
+# 运行配置好的 A* 变体迷宫示例。 / Run the configured A* variant on the example maze.
 def main():
     # set obstacle positions
     obs_dict = {}

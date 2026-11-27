@@ -1,4 +1,7 @@
+# 离线示例湿地环境及无人机配置。 / Offline example wetland environment and UAV configuration.
+# 保存示例湿地地图及两栖无人机参数。 / Store the example wetland map and amphibious UAV parameters.
 class OSM_ENV:
+    # 加载地图坐标并按 UAV 编号设置视场、高度和速度。 / Load map coordinates and set field of view, height, and speeds by UAV ID.
     def __init__(self, UAV):
         self.starting_position = [[30.2791, 120.0564]]
         self.boundary_points   = [[30.2812915, 120.0526917], [30.2766514, 120.0526917], [30.2768089, 120.0579339], [30.2812915, 120.0579339]]

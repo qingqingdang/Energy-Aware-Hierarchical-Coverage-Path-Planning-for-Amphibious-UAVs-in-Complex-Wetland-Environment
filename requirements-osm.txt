@@ -1,0 +1,6 @@
+# 可选：仅 OSM_extract_water_terrain.py 在线地图提取需要。 / Optional: only needed for online OSM map extraction.
+-r requirements.txt
+osmnx==2.0.4
+geopandas==1.0.1
+pyproj==3.6.1
+pyogrio==0.11.0
